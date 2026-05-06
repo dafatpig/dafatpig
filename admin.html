@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RO管理後台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+    font-family: 'Noto Sans TC', sans-serif; 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff; 
+    min-height: 100vh;
+    background-attachment: fixed;
+}
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+        radial-gradient(ellipse at 20% 80%, rgba(230, 184, 0, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(78, 205, 196, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+h1 { 
+    text-align: center; 
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #4ade80, #22c55e, #4ade80);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 25px;
+}
+.toolbar { 
+    display: flex; 
+    gap: 10px; 
+    margin-bottom: 25px; 
+    flex-wrap: wrap;
+}
+.toolbar-btn { 
+    padding: 12px 20px; 
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #ccc;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.toolbar-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(230,184,0,0.4); }
+.toolbar-btn.active { background: #e6b800; color: #1a1a2e; border-color: #e6b800; }
+
+.section { margin-bottom: 35px; }
+.section-title { 
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.pending-title { color: #fbbf24; }
+.history-title-unpaid { color: #fb923c; }
+.history-title-paid { color: #4ade80; }
+
+.order-card { 
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    transition: all 0.2s ease;
+}
+.order-card:hover { background: rgba(255,255,255,0.1); }
+
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.order-type { 
+    font-size: 15px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 6px;
+}
+.order-type.dungeon { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+.order-type.buy { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+.order-id { color: #666; font-size: 13px; }
+.order-time { color: #888; font-size: 13px; }
+.order-total { 
+    background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(251,191,36,0.15));
+    color: #fbbf24;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.order-items { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.order-tag { 
+    background: linear-gradient(135deg, rgba(230,184,0,0.2), rgba(255,215,0,0.15));
+    color: #ffd700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+.order-tag.has-qty::after {
+    content: 'x' attr(data-qty);
+    margin-left: 4px;
+    color: #4ade80;
+}
+.order-line { color: #4ade80; font-size: 15px; margin: 8px 0; }
+
+.order-imgs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.order-imgs img { 
+    width: 55px; 
+    height: 55px; 
+    object-fit: cover; 
+    border-radius: 8px; 
+    border: 1px solid rgba(230,184,0,0.3); 
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.order-imgs img:hover { 
+    transform: scale(1.1); 
+    border-color: #ffd700;
+    box-shadow: 0 4px 15px rgba(230,184,0,0.4);
+}
+
+.order-actions { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
+.btn-complete { 
+    padding: 10px 20px; 
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    color: white; 
+    border: none; 
+    border-radius: 10px; 
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn-complete:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(34,197,94,0.4); }
+.btn-paid { 
+    padding: 10px 20px; 
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #1a1a2e; 
+    border: none; 
+    border-radius: 10px; 
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn-paid:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+.btn-delete { 
+    padding: 10px 20px; 
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5; 
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 10px; 
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.btn-delete:hover { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; }
+.btn-force { 
+    padding: 10px 20px; 
+    background: #ef4444;
+    color: white; 
+    border: none; 
+    border-radius: 10px; 
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn-force:hover { background: #dc2626; transform: translateY(-2px); }
+
+.no-orders { 
+    color: #666; 
+    text-align: center; 
+    padding: 40px; 
+    font-size: 15px;
+}
+.stats { 
+    display: flex; 
+    gap: 20px; 
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+.stat-item { 
+    background: rgba(255,255,255,0.05);
+    padding: 15px 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+.stat-num { font-size: 28px; font-weight: 700; }
+.stat-label { font-size: 13px; color: #888; margin-top: 5px; }
+.stat-pending .stat-num { color: #fbbf24; }
+.stat-history .stat-num { color: #4ade80; }
+
+/* 代拉比例设置 */
+.ratio-section {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+.ratio-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4ade80;
+    margin-bottom: 15px;
+}
+.ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+.ratio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+.ratio-item label {
+    font-size: 13px;
+    color: #aaa;
+    white-space: nowrap;
+}
+.ratio-item input {
+    width: 60px;
+    padding: 6px 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: center;
+}
+.ratio-item input:focus {
+    outline: none;
+    border-color: #4ade80;
+}
+.btn-ratio {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: all 0.2s ease;
+}
+.btn-ratio:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(34,197,94,0.4);
+}
+
+/* 图片弹窗 */
+.img-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+.img-modal.active { display: flex; }
+.img-modal img { 
+    max-width: 90vw; 
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.img-modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    padding: 10px 25px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.img-modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 15px 20px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+}
+.img-modal-prev { left: 20px; }
+.img-modal-next { right: 20px; }
+.img-modal-count {
+    position: absolute;
+    bottom: 20px;
+    color: #aaa;
+    font-size: 16px;
+}
+
+/* 新订单弹窗通知 */
+.notify-popup {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 380px;
+    background: linear-gradient(135deg, #1e3a5f, #2d4a6f);
+    border: 2px solid rgba(255,215,0,0.5);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.2);
+    z-index: 2000;
+    animation: slideIn 0.3s ease;
+}
+.notify-popup.show { display: block; }
+@keyframes slideIn {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.notify-popup.hide {
+    animation: slideOut 0.5s ease forwards;
+}
+@keyframes slideOut {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100px); opacity: 0; }
+}
+.notify-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.notify-icon {
+    font-size: 28px;
+}
+.notify-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffd700;
+}
+.notify-body {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 14px;
+}
+.notify-type {
+    font-size: 14px;
+    color: #a78bfa;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.notify-line {
+    font-size: 16px;
+    color: #4ade80;
+    font-weight: 600;
+}
+.notify-items {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.notify-tag {
+    background: rgba(255,215,0,0.2);
+    color: #ffd700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+.notify-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 18px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>⚙️ RO管理後台</h1>
+
+<div class="toolbar">
+<button class="toolbar-btn active" onclick="showPending()">⏳ 待辦</button>
+<button class="toolbar-btn" onclick="showHistory()">✅ 歷史</button>
+<button class="toolbar-btn" onclick="showRatio()">💰 代拉比例</button>
+</div>
+
+<!-- 代拉比例设置 -->
+<div class="ratio-section" id="ratio-section" style="display:none;">
+<div class="ratio-title">💰 代拉比例設置</div>
+<div class="ratio-grid">
+<div class="ratio-item"><label>0-1E比例：</label><input type="text" id="ratio-0-1" placeholder="%"></div>
+<div class="ratio-item"><label>1-2E比例：</label><input type="text" id="ratio-1-2" placeholder="%"></div>
+<div class="ratio-item"><label>2-3E比例：</label><input type="text" id="ratio-2-3" placeholder="%"></div>
+<div class="ratio-item"><label>3-4E比例：</label><input type="text" id="ratio-3-4" placeholder="%"></div>
+<div class="ratio-item"><label>4-5E比例：</label><input type="text" id="ratio-4-5" placeholder="%"></div>
+<div class="ratio-item"><label>5-6E比���：</label><input type="text" id="ratio-5-6" placeholder="%"></div>
+<div class="ratio-item"><label>6-7E比例：</label><input type="text" id="ratio-6-7" placeholder="%"></div>
+<div class="ratio-item"><label>7-8E比例：</label><input type="text" id="ratio-7-8" placeholder="%"></div>
+<div class="ratio-item"><label>8-9E比例：</label><input type="text" id="ratio-8-9" placeholder="%"></div>
+<div class="ratio-item"><label>9-10E比例：</label><input type="text" id="ratio-9-10" placeholder="%"></div>
+</div>
+<button class="btn-ratio" onclick="saveRatio()">💾 提交更改</button>
+</div>
+
+<div class="stats" id="stats">
+<div class="stat-item stat-pending">
+<div class="stat-num" id="stat-pending">0</div>
+<div class="stat-label">待辦事項</div>
+</div>
+<div class="stat-item stat-history">
+<div class="stat-num" id="stat-history">0</div>
+<div class="stat-label">收到款項</div>
+</div>
+</div>
+
+<!-- 待办事项 -->
+<div class="section" id="pending-section">
+<h2 class="section-title pending-title">📋 待辦事項</h2>
+<div id="pending-orders"></div>
+</div>
+
+<!-- 历史记录 -->
+<div class="section" id="history-section" style="display:none;">
+<h2 class="section-title history-title-unpaid">💰 未收到款項</h2>
+<div id="unpaid-orders"></div>
+
+<div class="section" style="margin-top:30px;">
+<h2 class="section-title history-title-paid">✅ 收到款項</h2>
+<div id="paid-orders"></div>
+</div>
+</div>
+</div>
+
+<!-- 图片弹窗 -->
+<div class="img-modal" id="img-modal" onclick="closeImgModal()">
+<button class="img-modal-close" onclick="closeImgModal()">✕ 關閉</button>
+<button class="img-modal-nav img-modal-prev" onclick="prevImg(event)">◀</button>
+<img id="modal-img" src="">
+<button class="img-modal-nav img-modal-next" onclick="nextImg(event)">▶</button>
+<div class="img-modal-count" id="modal-count"></div>
+</div>
+
+<!-- 新订单弹窗 -->
+<div class="notify-popup" id="notify-popup">
+<button class="notify-close" onclick="closeNotify()">✕</button>
+<div class="notify-header">
+<span class="notify-icon">🔔</span>
+<span class="notify-title">新訂單通知</span>
+</div>
+<div class="notify-body">
+<div class="notify-type" id="notify-type">📦 代帶副本</div>
+<div class="notify-line" id="notify-line">LINE: test123</div>
+<div class="notify-items" id="notify-items"></div>
+</div>
+</div>
+
+<script>
+// 副本价格表
+const PRICES = {
+    '飛空艇英靈-500': 500,
+    '博物島英靈-300': 300,
+    '迷蹤島英靈-100': 100,
+    '星座塔Ⅵ-800': 800,
+    '混亂噩夢-800': 800,
+    '12人英靈-100': 100,
+    '神諭11-100': 100
+};
+
+// 微信提示音
+const NOTIFY_SOUND = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleQYAL6Hg35ppIQkLOpPn36ppIRQ2i+Dgm2cfDSaO4t+agzEQABS17tYBEwo8iuLQoHYxLx4vJBwzERAhO2CgN0dCoL1ZKQyELBz4YOBQ+HzcYMhQ6GzsWOh03GjsYOxo7GTocOxs6GzsbOxo7GjsZOhw7GzsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxo7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsbOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HTsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HTsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HTsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HDsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxs7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxo7GTocOxo7GTscOxw7GjsZOho7GTocOxo7GTocOxk6HDsaOxk6HDsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HDsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HTsaOxo7GjsZOhw7GzsaOxk6HTsaOxk6HTsaOxk6HTsaOxk6HTsaOxk6HTsaOxk6HTsaOxk6HU=';
+
+// 播放提示音
+function playNotifySound() {
+    try {
+        const audio = new Audio(NOTIFY_SOUND);
+        audio.volume = 0.5;
+        audio.play();
+    } catch(e) {
+        console.log('Audio play failed:', e);
+    }
+}
+
+// 显示新订单弹窗
+function showNotifyPopup(order) {
+    const popup = document.getElementById('notify-popup');
+    document.getElementById('notify-type').textContent = order.type === '副本' ? '📦 代帶副本' : '💰 代拉貨';
+    document.getElementById('notify-line').textContent = 'LINE: ' + order.lineid;
+    
+    // 显示副本项目
+    const itemsDiv = document.getElementById('notify-items');
+    if (order.items && order.items.length > 0) {
+        const counts = {};
+        order.items.forEach(i => { counts[i] = (counts[i]||0)+1; });
+        itemsDiv.innerHTML = Object.keys(counts).map(name => {
+            const n = name.split('-').slice(0,-1).join('-');
+            const qty = counts[name];
+            return `<span class="notify-tag">${n}${qty>1?'x'+qty:''}</span>`;
+        }).join('');
+    } else {
+        itemsDiv.innerHTML = '<span class="notify-tag">已上傳'+(order.images?order.images.length:0)+'張圖片</span>';
+    }
+    
+    popup.classList.add('show');
+    popup.classList.remove('hide');
+    
+    // 播放提示音
+    playNotifySound();
+    
+    // 10秒后关闭
+    setTimeout(() => {
+        popup.classList.add('hide');
+        setTimeout(() => {
+            popup.classList.remove('show');
+        }, 500);
+    }, 10000);
+}
+
+function closeNotify() {
+    const popup = document.getElementById('notify-popup');
+    popup.classList.add('hide');
+    setTimeout(() => {
+        popup.classList.remove('show');
+    }, 500);
+}
+
+// 汇率获取
+async function getExchangeRate() {
+    try {
+        const res = await fetch('https://api.exchangerate-api.com/v1/latest/TWD');
+        const data = await res.json();
+        return 1 / data.rates.CNY;
+    } catch {
+        return 4.5;
+    }
+}
+
+let exchangeRate = 4.5;
+
+function getOrders() {
+    const data = localStorage.getItem('ro_orders');
+    return data ? JSON.parse(data) : [];
+}
+
+function saveOrders(orders) {
+    localStorage.setItem('ro_orders', JSON.stringify(orders));
+}
+
+function getRatio() {
+    const data = localStorage.getItem('ro_ratio');
+    return data ? JSON.parse(data) : {
+        '0-1': '', '1-2': '', '2-3': '', '3-4': '', '4-5': '',
+        '5-6': '', '6-7': '', '7-8': '', '8-9': '', '9-10': ''
+    };
+}
+
+function saveRatioData(ratio) {
+    localStorage.setItem('ro_ratio', JSON.stringify(ratio));
+}
+
+let currentFilter = 'pending';
+let modalImages = [];
+let modalIndex = 0;
+let lastOrderCount = 0;
+
+function calcTotal(items) {
+    let totalTWD = 0;
+    const counts = {};
+    items.forEach(i => { counts[i] = (counts[i]||0)+1; });
+    
+    for (const item of Object.keys(counts)) {
+        const name = item.split('-').slice(0, -1).join('-');
+        const priceKey = item.split('-').slice(-1)[0];
+        const price = PRICES[name + '-' + priceKey] || 0;
+        totalTWD += price * counts[item];
+    }
+    const totalCNY = (totalTWD / exchangeRate).toFixed(2);
+    return { totalTWD, totalCNY };
+}
+
+function formatTotal(items) {
+    const { totalTWD, totalCNY } = calcTotal(items);
+    return `NT$${totalTWD} 約¥${totalCNY}`;
+}
+
+async function loadOrders() {
+    exchangeRate = await getExchangeRate();
+    
+    let orders = getOrders();
+    let pending = orders.filter(o => !o.completed).sort((a, b) => b.time - a.time);
+    let unpaid = orders.filter(o => o.completed && !o.paid).sort((a, b) => b.time - a.time);
+    let paid = orders.filter(o => o.completed && o.paid).sort((a, b) => b.time - a.time);
+    
+    // 检查是否有新订单
+    const currentPendingCount = pending.length;
+    if (currentPendingCount > lastOrderCount && lastOrderCount > 0) {
+        // 新订单来了，显示弹窗
+        const newOrder = pending[0]; // 最新的
+        showNotifyPopup(newOrder);
+    }
+    lastOrderCount = currentPendingCount;
+    
+    document.getElementById('stat-pending').textContent = pending.length;
+    document.getElementById('stat-history').textContent = paid.length;
+    
+    document.getElementById('pending-orders').innerHTML = pending.length ? pending.map(o => renderOrder(o, 'pending')).join('') : '<div class="no-orders">暫無待辦事項</div>';
+    document.getElementById('unpaid-orders').innerHTML = unpaid.length ? unpaid.map(o => renderOrder(o, 'unpaid')).join('') : '<div class="no-orders">暫無未收到款項</div>';
+    document.getElementById('paid-orders').innerHTML = paid.length ? paid.map(o => renderOrder(o, 'paid')).join('') : '<div class="no-orders">暫無收到款項記錄</div>';
+    
+    document.querySelectorAll('.order-imgs img').forEach((img, idx) => {
+        img.onclick = (e) => {
+            e.stopPropagation();
+            const orderId = img.dataset.order;
+            const order = getOrders().find(o => o.id === orderId);
+            if (order && order.images) {
+                modalImages = order.images;
+                modalIndex = idx;
+                showImgModal();
+            }
+        };
+    });
+}
+
+function renderOrder(o, status) {
+    let imgsHtml = '';
+    if (o.images && o.images.length > 0) {
+        imgsHtml = '<div class="order-imgs">' + o.images.slice(0,20).map((i, idx) => 
+            '<img src="' + i + '" data-order="' + o.id + '" data-idx="' + idx + '">'
+        ).join('') + '</div>';
+    }
+    
+    const typeLabel = o.type === '副本' ? '📦 代帶副本' : '💰 代拉貨';
+    const typeClass = o.type === '副本' ? 'dungeon' : 'buy';
+    
+    // 处理带数量的副本显示
+    let itemsHtml = '';
+    if (o.items && o.items.length > 0) {
+        const counts = {};
+        o.items.forEach(i => { counts[i] = (counts[i]||0)+1; });
+        
+        itemsHtml = '<div class="order-items">' + Object.keys(counts).map(name => {
+            const qty = counts[name];
+            return '<span class="order-tag' + (qty > 1 ? ' has-qty" data-qty="' + qty : '') + '">' + name.split('-').slice(0, -1).join('-') + '</span>';
+        }).join('') + '</div>';
+    }
+    
+    let totalHtml = '';
+    if (o.type === '副本' && o.items && o.items.length > 0) {
+        totalHtml = '<span class="order-total">' + formatTotal(o.items) + '</span>';
+    }
+    
+    let btns = '';
+    if (status === 'pending') {
+        btns = '<button class="btn-complete" onclick="completeOrder(\'' + o.id + '\')">✅ 完成</button><button class="btn-delete" onclick="deletePending(\'' + o.id + '\')">🗑️ 刪除</button>';
+    } else if (status === 'unpaid') {
+        btns = '<button class="btn-paid" onclick="markPaid(\'' + o.id + '\')">💰 收到款項</button><button class="btn-delete" onclick="deleteHistory(\'' + o.id + '\')">🗑️ 刪除</button>';
+    } else {
+        btns = '<button class="btn-force" onclick="deleteHistory(\'' + o.id + '\')">🗑️ 刪除記錄</button>';
+    }
+    
+    return (
+        '<div class="order-card">' +
+            '<div class="order-header">' +
+                '<span class="order-type ' + typeClass + '">' + typeLabel + '</span>' +
+                '<span class="order-id">#' + o.id.substring(0,8) + '</span>' +
+                '<span class="order-time">' + new Date(o.time).toLocaleString('zh-TW') + '</span>' +
+                totalHtml +
+            '</div>' +
+            itemsHtml +
+            '<div class="order-line">LINE: ' + o.lineid + '</div>' +
+            imgsHtml +
+            '<div class="order-actions">' + btns + '</div>' +
+        '</div>'
+    );
+}
+
+function showImgModal() {
+    document.getElementById('modal-img').src = modalImages[modalIndex];
+    document.getElementById('modal-count').textContent = (modalIndex + 1) + ' / ' + modalImages.length;
+    document.getElementById('img-modal').classList.add('active');
+}
+
+function closeImgModal() {
+    document.getElementById('img-modal').classList.remove('active');
+}
+
+function prevImg(e) {
+    e.stopPropagation();
+    modalIndex = (modalIndex - 1 + modalImages.length) % modalImages.length;
+    showImgModal();
+}
+
+function nextImg(e) {
+    e.stopPropagation();
+    modalIndex = (modalIndex + 1) % modalImages.length;
+    showImgModal();
+}
+
+function completeOrder(id) {
+    const orders = getOrders();
+    const order = orders.find(o => o.id === id);
+    if (order) {
+        order.completed = true;
+        order.paid = false;
+        order.completed_time = Date.now();
+    }
+    saveOrders(orders);
+    loadOrders();
+}
+
+function deletePending(id) {
+    if (!confirm('確定要刪除此待辦？')) return;
+    const orders = getOrders();
+    const filtered = orders.filter(o => o.id !== id);
+    saveOrders(filtered);
+    loadOrders();
+}
+
+function markPaid(id) {
+    const orders = getOrders();
+    const order = orders.find(o => o.id === id);
+    if (order) {
+        order.paid = true;
+        order.paid_time = Date.now();
+    }
+    saveOrders(orders);
+    loadOrders();
+}
+
+function deleteHistory(id) {
+    if (!confirm('確定要刪除此歷史記錄？')) return;
+    const orders = getOrders();
+    const filtered = orders.filter(o => o.id !== id);
+    saveOrders(filtered);
+    loadOrders();
+}
+
+function showPending() {
+    currentFilter = 'pending';
+    document.querySelectorAll('.toolbar-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('ratio-section').style.display = 'none';
+    document.getElementById('stats').style.display = 'flex';
+    document.getElementById('pending-section').style.display = 'block';
+    document.getElementById('history-section').style.display = 'none';
+    loadOrders();
+}
+
+function showHistory() {
+    currentFilter = 'history';
+    document.querySelectorAll('.toolbar-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('ratio-section').style.display = 'none';
+    document.getElementById('stats').style.display = 'none';
+    document.getElementById('pending-section').style.display = 'none';
+    document.getElementById('history-section').style.display = 'block';
+    loadOrders();
+}
+
+function showRatio() {
+    currentFilter = 'ratio';
+    document.querySelectorAll('.toolbar-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('ratio-section').style.display = 'block';
+    document.getElementById('stats').style.display = 'none';
+    document.getElementById('pending-section').style.display = 'none';
+    document.getElementById('history-section').style.display = 'none';
+    
+    const ratio = getRatio();
+    document.getElementById('ratio-0-1').value = ratio['0-1'] || '';
+    document.getElementById('ratio-1-2').value = ratio['1-2'] || '';
+    document.getElementById('ratio-2-3').value = ratio['2-3'] || '';
+    document.getElementById('ratio-3-4').value = ratio['3-4'] || '';
+    document.getElementById('ratio-4-5').value = ratio['4-5'] || '';
+    document.getElementById('ratio-5-6').value = ratio['5-6'] || '';
+    document.getElementById('ratio-6-7').value = ratio['6-7'] || '';
+    document.getElementById('ratio-7-8').value = ratio['7-8'] || '';
+    document.getElementById('ratio-8-9').value = ratio['8-9'] || '';
+    document.getElementById('ratio-9-10').value = ratio['9-10'] || '';
+}
+
+function saveRatio() {
+    const ratio = {
+        '0-1': document.getElementById('ratio-0-1').value,
+        '1-2': document.getElementById('ratio-1-2').value,
+        '2-3': document.getElementById('ratio-2-3').value,
+        '3-4': document.getElementById('ratio-3-4').value,
+        '4-5': document.getElementById('ratio-4-5').value,
+        '5-6': document.getElementById('ratio-5-6').value,
+        '6-7': document.getElementById('ratio-6-7').value,
+        '7-8': document.getElementById('ratio-7-8').value,
+        '8-9': document.getElementById('ratio-8-9').value,
+        '9-10': document.getElementById('ratio-9-10').value
+    };
+    saveRatioData(ratio);
+    alert('✅ 代拉比例已保存！');
+}
+
+loadOrders();
+setInterval(loadOrders, 10000);
+</script>
+</body>
+</html>
