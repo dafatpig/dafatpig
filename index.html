@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RO專業帶本代拉</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+    font-family: 'Noto Sans TC', sans-serif; 
+    background: 
+        linear-gradient(180deg, #1e3a5f 0%, #2d4a6f 30%, #1e3a5f 70%, #0f2744 100%);
+    color: #fff; 
+    min-height: 100vh;
+    background-attachment: fixed;
+}
+/* RO装饰元素 */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+        radial-gradient(ellipse at 15% 15%, rgba(255,215,0,0.2) 0%, transparent 40%),
+        radial-gradient(ellipse at 85% 85%, rgba(78,205,196,0.15) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 20%, rgba(139,92,246,0.12) 0%, transparent 35%),
+        radial-gradient(ellipse at 25% 75%, rgba(255,107,107,0.1) 0%, transparent 30%);
+    pointer-events: none;
+    z-index: -1;
+}
+.bg-decor {
+    position: fixed;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: -1;
+}
+.bg-decor-1 {
+    top: 10%; right: 5%;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(230,184,0,0.8), transparent 70%);
+    border-radius: 50%;
+    filter: blur(30px);
+}
+.bg-decor-2 {
+    bottom: 20%; left: 10%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(78,205,196,0.6), transparent 70%);
+    border-radius: 50%;
+    filter: blur(40px);
+}
+.bg-decor-3 {
+    top: 50%; right: 20%;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(139,92,246,0.5), transparent 70%);
+    border-radius: 50%;
+    filter: blur(25px);
+}
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; position: relative; z-index: 1; }
+h1 { 
+    text-align: center; 
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ffd700, #e6b800, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    text-shadow: 0 0 30px rgba(230, 184, 0, 0.5);
+}
+.subtitle { text-align: center; color: #888; margin-bottom: 30px; font-size: 14px; }
+
+.tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+.tab { 
+    flex: 1;
+    padding: 16px; 
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #aaa;
+    cursor: pointer; 
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.tab:hover { background: rgba(255,255,255,0.1); }
+.tab.active { 
+    background: linear-gradient(135deg, #e6b800, #ffd700);
+    color: #1a1a2e;
+    border-color: #e6b800;
+    box-shadow: 0 4px 20px rgba(230, 184, 0, 0.4);
+}
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.form-group { margin-bottom: 20px; }
+.form-label { 
+    display: block; 
+    margin-bottom: 12px; 
+    color: #ccc;
+    font-size: 15px;
+    font-weight: 600;
+}
+.checkbox-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 500px) { .checkbox-group { grid-template-columns: 1fr; } }
+
+.checkbox-item { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    padding: 16px; 
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; 
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 80px;
+}
+.checkbox-item:hover { background: rgba(255,255,255,0.12); border-color: rgba(230,184,0,0.3); }
+.checkbox-item input { display: none; }
+.checkbox-item.checked { 
+    background: linear-gradient(135deg, #b8860b, #daa520);
+    border-color: #ffd700;
+    box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+}
+.checkbox-name { font-size: 16px; font-weight: 600; }
+.checkbox-price { 
+    font-size: 20px; 
+    font-weight: 700; 
+    color: #ffd700; 
+    margin-left: auto;
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+
+.qty-control {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+.checkbox-item.checked .qty-control {
+    display: flex;
+}
+.qty-btn {
+    width: 24px;
+    height: 24px;
+    background: rgba(0,0,0,0.3);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.qty-btn:hover { background: rgba(0,0,0,0.5); }
+.qty-btn:active { transform: scale(0.9); }
+.qty-num {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a2e;
+    min-width: 20px;
+    text-align: center;
+}
+
+input[type="text"] { 
+    width: 100%; 
+    padding: 16px 18px; 
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; 
+    border-radius: 14px; 
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+input[type="text"]:focus { outline: none; border-color: #e6b800; box-shadow: 0 0 20px rgba(230,184,0,0.2); }
+input[type="text"]::placeholder { color: #666; }
+
+.file-area { 
+    border: 2px dashed rgba(230,184,0,0.4); 
+    padding: 40px 20px; 
+    text-align: center; 
+    border-radius: 16px; 
+    cursor: pointer; 
+    font-size: 16px;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.2s ease;
+}
+.file-area:hover { 
+    background: rgba(230,184,0,0.1); 
+    border-color: #e6b800;
+}
+.file-list { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; }
+.file-thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(230,184,0,0.3); }
+.file-count { text-align: center; margin-top: 10px; color: #888; font-size: 14px; }
+
+.btn { 
+    width: 100%;
+    padding: 18px; 
+    background: linear-gradient(135deg, #e6b800, #ffd700);
+    color: #1a1a2e; 
+    border: none; 
+    border-radius: 14px; 
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer; 
+    margin-top: 25px;
+    transition: all 0.2s ease;
+}
+.btn:hover { 
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(230,184,0,0.4); 
+}
+.btn:active { transform: translateY(0); }
+
+.ratio-display {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+.ratio-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4ade80;
+    margin-bottom: 12px;
+}
+.ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+.ratio-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    font-size: 13px;
+}
+.ratio-item span:first-child { color: #aaa; }
+.ratio-item span:last-child { color: #4ade80; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="bg-decor bg-decor-1"></div>
+<div class="bg-decor bg-decor-2"></div>
+<div class="bg-decor bg-decor-3"></div>
+
+<div class="container">
+<h1>⚔️ RO專業帶本代拉</h1>
+<p class="subtitle">仙境傳說RO守護永恆的愛 Classic</p>
+
+<div class="tabs">
+<button class="tab active" data-tab="副本">📦 舒心躺本</button>
+<button class="tab" data-tab="代拉">💰 代拉貨</button>
+</div>
+
+<!-- 副本下单 -->
+<div id="副本" class="panel active">
+<form id="form-副本">
+<div class="form-group">
+<label class="form-label">選擇副本（可多選）</label>
+<div class="checkbox-group">
+<label class="checkbox-item" data-value="飛空艇英靈-500" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="飛空艇英靈-500">
+<span class="checkbox-name">飛空艇英靈</span>
+<span class="checkbox-price">NT$500</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="博物島英靈-300" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="博物島英靈-300">
+<span class="checkbox-name">博物島英靈</span>
+<span class="checkbox-price">NT$300</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="迷蹤島英靈-100" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="迷蹤島英靈-100">
+<span class="checkbox-name">迷蹤島英靈</span>
+<span class="checkbox-price">NT$100</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="星座塔Ⅵ-800" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="星座塔Ⅵ-800">
+<span class="checkbox-name">星座塔Ⅵ</span>
+<span class="checkbox-price">NT$800</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="混亂噩夢-800" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="混亂噩夢-800">
+<span class="checkbox-name">混亂噩夢</span>
+<span class="checkbox-price">NT$800</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="12人英靈-100" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="12人英靈-100">
+<span class="checkbox-name">12人英靈</span>
+<span class="checkbox-price">NT$100</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+<label class="checkbox-item" data-value="神諭11-100" onclick="toggleItem(this)">
+<input type="checkbox" name="副本" value="神諭11-100">
+<span class="checkbox-name">神諭11</span>
+<span class="checkbox-price">NT$100</span>
+<div class="qty-control">
+<button type="button" class="qty-btn" onclick="changeQty(this, -1, event)">-</button>
+<span class="qty-num">1</span>
+<button type="button" class="qty-btn" onclick="changeQty(this, 1, event)">+</button>
+</div>
+</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">LINE ID</label>
+<input type="text" id="副本-line-id" placeholder="請輸入您的LINE ID" required>
+</div>
+<button type="submit" class="btn">🚀 提交訂單</button>
+</form>
+</div>
+
+<!-- 代拉货下单 -->
+<div id="代拉" class="panel">
+<form id="form-代拉">
+<div class="ratio-display" id="ratio-display">
+<div class="ratio-title">💰 代拉比例</div>
+<div class="ratio-grid">
+<div class="ratio-item"><span>0-1E</span><span id="ratio-0-1">--</span></div>
+<div class="ratio-item"><span>1-2E</span><span id="ratio-1-2">--</span></div>
+<div class="ratio-item"><span>2-3E</span><span id="ratio-2-3">--</span></div>
+<div class="ratio-item"><span>3-4E</span><span id="ratio-3-4">--</span></div>
+<div class="ratio-item"><span>4-5E</span><span id="ratio-4-5">--</span></div>
+<div class="ratio-item"><span>5-6E</span><span id="ratio-5-6">--</span></div>
+<div class="ratio-item"><span>6-7E</span><span id="ratio-6-7">--</span></div>
+<div class="ratio-item"><span>7-8E</span><span id="ratio-7-8">--</span></div>
+<div class="ratio-item"><span>8-9E</span><span id="ratio-8-9">--</span></div>
+<div class="ratio-item"><span>9-10E</span><span id="ratio-9-10">--</span></div>
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label">上傳遊戲截圖（最多50張）</label>
+<input type="file" name="images" multiple accept="image/*" style="display:none" id="file-input" onchange="previewFiles()">
+<div class="file-area" onclick="document.getElementById('file-input').click()">
+📸 點擊選擇圖片 / 拖曳至此
+</div>
+<div class="file-list" id="file-list"></div>
+<div class="file-count" id="file-count">已選擇: 0 張</div>
+</div>
+<div class="form-group">
+<label class="form-label">LINE ID</label>
+<input type="text" id="代拉-line-id" placeholder="請輸入您的LINE ID" required>
+</div>
+<button type="submit" class="btn">🚀 提交訂單</button>
+</form>
+</div>
+</div>
+
+<script>
+let selectedFiles = [];
+let itemQtys = {};
+
+function getRatio() {
+    const data = localStorage.getItem('ro_ratio');
+    return data ? JSON.parse(data) : null;
+}
+
+function loadRatio() {
+    const ratio = getRatio();
+    if (ratio) {
+        document.getElementById('ratio-0-1').textContent = ratio['0-1'] || '--';
+        document.getElementById('ratio-1-2').textContent = ratio['1-2'] || '--';
+        document.getElementById('ratio-2-3').textContent = ratio['2-3'] || '--';
+        document.getElementById('ratio-3-4').textContent = ratio['3-4'] || '--';
+        document.getElementById('ratio-4-5').textContent = ratio['4-5'] || '--';
+        document.getElementById('ratio-5-6').textContent = ratio['5-6'] || '--';
+        document.getElementById('ratio-6-7').textContent = ratio['6-7'] || '--';
+        document.getElementById('ratio-7-8').textContent = ratio['7-8'] || '--';
+        document.getElementById('ratio-8-9').textContent = ratio['8-9'] || '--';
+        document.getElementById('ratio-9-10').textContent = ratio['9-10'] || '--';
+    }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.onclick = () => {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        tab.classList.add('active');
+        if (tab.dataset.tab === '代拉') loadRatio();
+    };
+});
+
+function toggleItem(item) {
+    const value = item.dataset.value;
+    const cb = item.querySelector('input');
+    
+    if (cb.checked) {
+        // 取消选中
+        cb.checked = false;
+        item.classList.remove('checked');
+        delete itemQtys[value];
+    } else {
+        // 选中，默认数量1
+        cb.checked = true;
+        item.classList.add('checked');
+        itemQtys[value] = 1;
+    }
+}
+
+function changeQty(btn, delta, e) {
+    e.stopPropagation();
+    const item = btn.closest('.checkbox-item');
+    const value = item.dataset.value;
+    const qtySpan = item.querySelector('.qty-num');
+    
+    let qty = itemQtys[value] || 1;
+    qty += delta;
+    
+    if (qty <= 0) {
+        // 数量为0，取消选中
+        item.querySelector('input').checked = false;
+        item.classList.remove('checked');
+        delete itemQtys[value];
+        qtySpan.textContent = '1';
+    } else {
+        itemQtys[value] = qty;
+        qtySpan.textContent = qty;
+    }
+}
+
+function previewFiles() {
+    const input = document.getElementById('file-input');
+    selectedFiles = Array.from(input.files).slice(0, 50);
+    const list = document.getElementById('file-list');
+    list.innerHTML = selectedFiles.map(f => '<img src="' + URL.createObjectURL(f) + '" class="file-thumb">').join('');
+    document.getElementById('file-count').textContent = '已選擇: ' + selectedFiles.length + ' 張';
+}
+
+document.getElementById('form-副本').onsubmit = (e) => {
+    e.preventDefault();
+    
+    const checked = Array.from(document.querySelectorAll('input[name="副本"]:checked'));
+    if (checked.length === 0) return alert('請選擇至少一個副本');
+    
+    const lineid = document.getElementById('副本-line-id').value;
+    if (!lineid) return alert('請輸入LINE ID');
+    
+    // 构建带数量的items
+    const orderItems = [];
+    Object.keys(itemQtys).forEach(key => {
+        for (let i = 0; i < itemQtys[key]; i++) {
+            orderItems.push(key);
+        }
+    });
+    
+    const orders = JSON.parse(localStorage.getItem('ro_orders') || '[]');
+    orders.push({
+        id: Date.now().toString(),
+        type: '副本',
+        items: orderItems,
+        lineid: lineid,
+        time: Date.now(),
+        completed: false
+    });
+    localStorage.setItem('ro_orders', JSON.stringify(orders));
+    
+    alert('✅ 提交成功！');
+    e.target.reset();
+    itemQtys = {};
+    document.querySelectorAll('.checkbox-item').forEach(i => i.classList.remove('checked'));
+    document.querySelectorAll('.qty-num').forEach(n => n.textContent = '1');
+};
+
+document.getElementById('form-代拉').onsubmit = (e) => {
+    e.preventDefault();
+    if (selectedFiles.length === 0) return alert('請上傳至少一張圖片');
+    
+    const lineid = document.getElementById('代拉-line-id').value;
+    if (!lineid) return alert('請輸入LINE ID');
+    
+    const imgPromises = selectedFiles.map(f => {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(f);
+        });
+    });
+    
+    Promise.all(imgPromises).then(images => {
+        const orders = JSON.parse(localStorage.getItem('ro_orders') || '[]');
+        orders.push({
+            id: Date.now().toString(),
+            type: '代拉',
+            items: [],
+            lineid: lineid,
+            images: images,
+            time: Date.now(),
+            completed: false
+        });
+        localStorage.setItem('ro_orders', JSON.stringify(orders));
+        
+        alert('✅ 提交成功！');
+        e.target.reset();
+        selectedFiles = [];
+        document.getElementById('file-list').innerHTML = '';
+        document.getElementById('file-count').textContent = '已選擇: 0 張';
+    });
+};
+
+loadRatio();
+</script>
+</body>
+</html>
